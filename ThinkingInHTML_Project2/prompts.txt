@@ -1,0 +1,44 @@
+Project 2: Thinking in HTML — Prompts Documentation
+====================================================
+
+1. Initial Project Planning Prompt
+----------------------------------
+"Build a simple, beginner-friendly Project 2 – Thinking in HTML with 3 standalone HTML files inside a folder named ThinkingInHTML_Project2: revision_dashboard.html, money_explorer.html, and decision_helper.html. Use only HTML, CSS, and vanilla JavaScript embedded in each file, with no backend, external APIs, or frameworks. Make sure every page works directly in a browser and is responsive on laptop and mobile screens."
+
+2. Page 1: Revision Dashboard (revision_dashboard.html)
+-------------------------------------------------------
+Prompt:
+"Create a standalone Revision Dashboard HTML page with embedded CSS and vanilla JS. Include:
+- A list of web development revision topics with checkboxes to mark them completed.
+- A dynamic progress bar and completion counter that update whenever checkboxes change.
+- A 25-minute study timer with Start, Pause, and Reset buttons and a status indicator.
+- Interactive flashcards with a Reveal/Hide Answer button and Previous/Next navigation.
+- A 4-question multiple-choice quiz with score calculation, right/wrong highlighting, and a Reset Quiz button."
+
+Refinement Prompt:
+"Ensure clicking anywhere on a topic row toggles its checkbox, reset the flashcard answer visibility when moving to the next or previous card, and stack the two-column grid into a single column on mobile viewports."
+
+3. Page 2: Money Explorer (money_explorer.html)
+-----------------------------------------------
+Prompt:
+"Create a standalone Money Explorer expense dashboard HTML page with embedded CSS and vanilla JS using realistic student monthly financial data. Include:
+- Monthly spending summary cards (Budget, Total Spent, Remaining Balance, Spendable After Goal).
+- A savings goal slider ($0–$800) that dynamically updates the spendable budget and shows whether spending is on track or over target.
+- A spending summary by category with percentage bars.
+- A duplicate transaction warning section that automatically detects repeated charges on the same date for the same merchant and amount, and highlights them in the table.
+- A transaction table with category filtering, sorting (date newest/oldest, amount high/low), and a Reset Controls button."
+
+Refinement Prompt:
+"Make the transaction table horizontally scrollable on narrow mobile screens and ensure the Reset Controls button resets the category filter, sort order, and savings goal slider together."
+
+4. Page 3: Decision Helper (decision_helper.html)
+-------------------------------------------------
+Prompt:
+"Create a standalone Decision Helper HTML page comparing 4 realistic laptops for a college student (MacBook Air 13 M3, Lenovo IdeaPad Slim 5, Dell XPS 13, Acer Aspire 5). Include:
+- Sliders (1–10) to adjust the importance weight of Price/Affordability, Performance, Battery Life, and Portability.
+- Immediate weighted score calculation (0–100) and automatic re-ranking whenever any slider moves.
+- Visual highlight and 'Best Match' badge for the top-ranked laptop.
+- A Reset All Weights button to restore all sliders to 5."
+
+Refinement Prompt:
+"Display individual criterion score bars inside each laptop card so users can clearly see why the top-ranked laptop won under their current weights."

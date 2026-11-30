@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decision Helper — College Laptop Comparison</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --best-bg: #f0fdf4;
+      --best-border: #22c55e;
+      --best-badge: #16a34a;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      font-weight: 650;
+      margin-bottom: 14px;
+    }
+
+    /* Sliders Panel */
+    .slider-group {
+      margin-bottom: 16px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .weight-val {
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .slider-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    button:hover {
+      background: #e2e8f0;
+    }
+
+    /* Laptop Ranking Cards */
+    .results-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .laptop-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .laptop-card.best-option {
+      background: var(--best-bg);
+      border-color: var(--best-border);
+    }
+
+    .laptop-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .laptop-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rank-badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .best-option .rank-badge {
+      background: var(--best-badge);
+      color: #ffffff;
+    }
+
+    .best-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #15803d;
+      background: #dcfce7;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .laptop-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .score-box {
+      text-align: right;
+    }
+
+    .score-number {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .best-option .score-number {
+      color: #15803d;
+    }
+
+    .score-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .specs-line {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .criteria-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 18px;
+    }
+
+    .crit-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      margin-bottom: 4px;
+    }
+
+    .crit-bar-track {
+      width: 100%;
+      height: 7px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .crit-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+    }
+
+    .best-option .crit-bar-fill {
+      background: var(--best-badge);
+    }
+
+    @media (max-width: 820px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .criteria-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .score-box {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Decision Helper</h1>
+        <p>Adjust how important each criterion is to find the best laptop for college.</p>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- Importance Sliders -->
+      <aside class="card">
+        <h2>Criteria Importance</h2>
+
+        <div class="slider-group">
+          <div class="slider-top">
+            <label for="priceWeight">Price / Affordability</label>
+            <span class="weight-val" id="priceVal">5 / 10</span>
+          </div>
+          <input type="range" id="priceWeight" min="1" max="10" value="5" />
+          <div class="slider-hint">Higher = prefers lower-cost laptops</div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-top">
+            <label for="perfWeight">Performance</label>
+            <span class="weight-val" id="perfVal">5 / 10</span>
+          </div>
+          <input type="range" id="perfWeight" min="1" max="10" value="5" />
+          <div class="slider-hint">Higher = prefers faster CPU &amp; multitasking</div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-top">
+            <label for="batteryWeight">Battery Life</label>
+            <span class="weight-val" id="batteryVal">5 / 10</span>
+          </div>
+          <input type="range" id="batteryWeight" min="1" max="10" value="5" />
+          <div class="slider-hint">Higher = prefers all-day campus battery</div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-top">
+            <label for="portWeight">Portability</label>
+            <span class="weight-val" id="portVal">5 / 10</span>
+          </div>
+          <input type="range" id="portWeight" min="1" max="10" value="5" />
+          <div class="slider-hint">Higher = prefers lighter &amp; thinner build</div>
+        </div>
+
+        <button type="button" id="resetWeightsBtn">Reset All Weights</button>
+      </aside>
+
+      <!-- Ranked Laptops -->
+      <main class="results-list" id="resultsList"></main>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_WEIGHT = 5;
+
+    const laptops = [
+      {
+        name: "MacBook Air 13\" (M3)",
+        priceLabel: "$1,099",
+        specs: "8GB RAM • 256GB SSD • 18h battery • 2.7 lbs",
+        scores: { price: 6, performance: 9, battery: 10, portability: 9 }
+      },
+      {
+        name: "Lenovo IdeaPad Slim 5",
+        priceLabel: "$649",
+        specs: "16GB RAM • 512GB SSD • 11h battery • 3.5 lbs",
+        scores: { price: 9, performance: 7, battery: 7, portability: 7 }
+      },
+      {
+        name: "Dell XPS 13",
+        priceLabel: "$999",
+        specs: "16GB RAM • 512GB SSD • 13h battery • 2.6 lbs",
+        scores: { price: 7, performance: 8, battery: 8, portability: 10 }
+      },
+      {
+        name: "Acer Aspire 5",
+        priceLabel: "$529",
+        specs: "8GB RAM • 256GB SSD • 9h battery • 3.9 lbs",
+        scores: { price: 10, performance: 6, battery: 6, portability: 6 }
+      }
+    ];
+
+    const priceSlider = document.getElementById("priceWeight");
+    const perfSlider = document.getElementById("perfWeight");
+    const batterySlider = document.getElementById("batteryWeight");
+    const portSlider = document.getElementById("portWeight");
+
+    const priceValEl = document.getElementById("priceVal");
+    const perfValEl = document.getElementById("perfVal");
+    const batteryValEl = document.getElementById("batteryVal");
+    const portValEl = document.getElementById("portVal");
+
+    const resultsListEl = document.getElementById("resultsList");
+
+    function getWeights() {
+      return {
+        price: Number(priceSlider.value),
+        performance: Number(perfSlider.value),
+        battery: Number(batterySlider.value),
+        portability: Number(portSlider.value)
+      };
+    }
+
+    function calculateWeightedScore(laptop, weights) {
+      const totalWeight =
+        weights.price + weights.performance + weights.battery + weights.portability;
+
+      const weightedSum =
+        laptop.scores.price * weights.price +
+        laptop.scores.performance * weights.performance +
+        laptop.scores.battery * weights.battery +
+        laptop.scores.portability * weights.portability;
+
+      // Scale 1-10 score to 0-100
+      return Math.round((weightedSum / totalWeight) * 10);
+    }
+
+    function renderRankings() {
+      const weights = getWeights();
+
+      priceValEl.textContent = `${weights.price} / 10`;
+      perfValEl.textContent = `${weights.performance} / 10`;
+      batteryValEl.textContent = `${weights.battery} / 10`;
+      portValEl.textContent = `${weights.portability} / 10`;
+
+      const ranked = laptops
+        .map((laptop) => ({
+          ...laptop,
+          totalScore: calculateWeightedScore(laptop, weights)
+        }))
+        .sort((a, b) => b.totalScore - a.totalScore);
+
+      resultsListEl.innerHTML = "";
+
+      ranked.forEach((laptop, index) => {
+        const isBest = index === 0;
+        const card = document.createElement("article");
+        card.className = "laptop-card" + (isBest ? " best-option" : "");
+
+        card.innerHTML = `
+          <div class="laptop-header">
+            <div class="laptop-title-wrap">
+              <span class="rank-badge">#${index + 1}</span>
+              <span class="laptop-name">${laptop.name}</span>
+              ${isBest ? '<span class="best-tag">Best Match</span>' : ""}
+            </div>
+            <div class="score-box">
+              <div class="score-number">${laptop.totalScore}</div>
+              <div class="score-label">Score / 100</div>
+            </div>
+          </div>
+          <div class="specs-line"><strong>${laptop.priceLabel}</strong> — ${laptop.specs}</div>
+          <div class="criteria-grid">
+            <div>
+              <div class="crit-top"><span>Affordability</span><span>${laptop.scores.price}/10</span></div>
+              <div class="crit-bar-track"><div class="crit-bar-fill" style="width: ${laptop.scores.price * 10}%"></div></div>
+            </div>
+            <div>
+              <div class="crit-top"><span>Performance</span><span>${laptop.scores.performance}/10</span></div>
+              <div class="crit-bar-track"><div class="crit-bar-fill" style="width: ${laptop.scores.performance * 10}%"></div></div>
+            </div>
+            <div>
+              <div class="crit-top"><span>Battery Life</span><span>${laptop.scores.battery}/10</span></div>
+              <div class="crit-bar-track"><div class="crit-bar-fill" style="width: ${laptop.scores.battery * 10}%"></div></div>
+            </div>
+            <div>
+              <div class="crit-top"><span>Portability</span><span>${laptop.scores.portability}/10</span></div>
+              <div class="crit-bar-track"><div class="crit-bar-fill" style="width: ${laptop.scores.portability * 10}%"></div></div>
+            </div>
+          </div>
+        `;
+
+        resultsListEl.appendChild(card);
+      });
+    }
+
+    [priceSlider, perfSlider, batterySlider, portSlider].forEach((slider) => {
+      slider.addEventListener("input", renderRankings);
+    });
+
+    document.getElementById("resetWeightsBtn").addEventListener("click", () => {
+      priceSlider.value = DEFAULT_WEIGHT;
+      perfSlider.value = DEFAULT_WEIGHT;
+      batterySlider.value = DEFAULT_WEIGHT;
+      portSlider.value = DEFAULT_WEIGHT;
+      renderRankings();
+    });
+
+    // Initialize Page
+    renderRankings();
+  </script>
+</body>
+</html>

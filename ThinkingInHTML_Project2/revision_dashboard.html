@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Revision Dashboard</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.875rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      font-weight: 650;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      margin-bottom: 16px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #6366f1);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Topics List */
+    .topic-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .topic-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .topic-item:hover {
+      background: #f8fafc;
+    }
+
+    .topic-item.done {
+      background: var(--success-soft);
+      border-color: #bbf7d0;
+    }
+
+    .topic-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .topic-item span {
+      font-size: 0.95rem;
+    }
+
+    .topic-item.done span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 16px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+    }
+
+    /* Study Timer */
+    .timer-box {
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .timer-status {
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .timer-display {
+      font-size: 3.1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+      margin-bottom: 18px;
+      color: var(--text);
+    }
+
+    .timer-controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Flashcards */
+    .flashcard {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      min-height: 165px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .flashcard-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .flashcard-question {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .flashcard-answer {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      color: #334155;
+      font-size: 0.95rem;
+      display: none;
+    }
+
+    .flashcard-answer.visible {
+      display: block;
+    }
+
+    .flashcard-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .flashcard-nav {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Quiz */
+    .quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .quiz-question {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fcfdff;
+    }
+
+    .quiz-question p {
+      font-weight: 600;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .quiz-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .quiz-option input[type="radio"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .quiz-question.correct {
+      border-color: #86efac;
+      background: var(--success-soft);
+    }
+
+    .quiz-question.incorrect {
+      border-color: #fca5a5;
+      background: var(--danger-soft);
+    }
+
+    .quiz-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .quiz-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .quiz-result {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .timer-display {
+        font-size: 2.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Revision Dashboard</h1>
+        <p>Track your study topics, focus timer, flashcards, and quick quiz.</p>
+      </div>
+      <span class="badge" id="headerBadge">0 / 6 Completed</span>
+    </header>
+
+    <div class="grid">
+      <!-- Revision Topics & Progress -->
+      <section class="card">
+        <h2>
+          <span>Revision Topics</span>
+          <button class="btn-outline" id="resetTopicsBtn" type="button">Reset</button>
+        </h2>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="progressText">0 of 6 topics completed</span>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <ul class="topic-list" id="topicList"></ul>
+      </section>
+
+      <!-- Study Timer -->
+      <section class="card">
+        <h2>Study Timer</h2>
+        <div class="timer-box">
+          <div class="timer-status" id="timerStatus">Ready</div>
+          <div class="timer-display" id="timerDisplay">25:00</div>
+          <div class="timer-controls">
+            <button class="btn-primary" id="startTimerBtn" type="button">Start</button>
+            <button class="btn-secondary" id="pauseTimerBtn" type="button">Pause</button>
+            <button class="btn-outline" id="resetTimerBtn" type="button">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Flashcards -->
+      <section class="card full-width">
+        <h2>
+          <span>Flashcards</span>
+          <span class="badge" id="cardCounter">Card 1 of 6</span>
+        </h2>
+
+        <div class="flashcard">
+          <div class="flashcard-label">Question</div>
+          <div class="flashcard-question" id="flashcardQuestion"></div>
+          <div class="flashcard-answer" id="flashcardAnswer"></div>
+        </div>
+
+        <div class="flashcard-actions">
+          <button class="btn-primary" id="revealBtn" type="button">Reveal Answer</button>
+          <div class="flashcard-nav">
+            <button class="btn-outline" id="prevCardBtn" type="button">Previous</button>
+            <button class="btn-outline" id="nextCardBtn" type="button">Next</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Quiz -->
+      <section class="card full-width">
+        <h2>Quick Quiz</h2>
+        <div class="quiz-list" id="quizList"></div>
+        <div class="quiz-footer">
+          <div class="quiz-actions">
+            <button class="btn-primary" id="submitQuizBtn" type="button">Check Score</button>
+            <button class="btn-outline" id="resetQuizBtn" type="button">Reset Quiz</button>
+          </div>
+          <div class="quiz-result" id="quizResult"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // --- 1. Revision Topics & Progress ---
+    const topics = [
+      "HTML5 Semantic Elements (<header>, <main>, <article>)",
+      "CSS Flexbox & Responsive Grid Layouts",
+      "JavaScript DOM Selection & Manipulation",
+      "Event Listeners & User Interactions",
+      "CSS Media Queries for Mobile Screens",
+      "Web Accessibility & Keyboard Navigation"
+    ];
+
+    const completedTopics = new Set();
+    const topicListEl = document.getElementById("topicList");
+    const progressFillEl = document.getElementById("progressFill");
+    const progressTextEl = document.getElementById("progressText");
+    const progressPercentEl = document.getElementById("progressPercent");
+    const headerBadgeEl = document.getElementById("headerBadge");
+
+    function renderTopics() {
+      topicListEl.innerHTML = "";
+      topics.forEach((topic, index) => {
+        const li = document.createElement("li");
+        const isDone = completedTopics.has(index);
+        li.className = "topic-item" + (isDone ? " done" : "");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = isDone;
+        checkbox.id = "topic-" + index;
+
+        const label = document.createElement("span");
+        label.textContent = topic;
+
+        li.addEventListener("click", (e) => {
+          if (e.target !== checkbox) {
+            checkbox.checked = !checkbox.checked;
+          }
+          if (checkbox.checked) {
+            completedTopics.add(index);
+          } else {
+            completedTopics.delete(index);
+          }
+          updateProgress();
+          renderTopics();
+        });
+
+        li.appendChild(checkbox);
+        li.appendChild(label);
+        topicListEl.appendChild(li);
+      });
+    }
+
+    function updateProgress() {
+      const total = topics.length;
+      const done = completedTopics.size;
+      const pct = Math.round((done / total) * 100);
+
+      progressFillEl.style.width = pct + "%";
+      progressTextEl.textContent = `${done} of ${total} topics completed`;
+      progressPercentEl.textContent = `${pct}%`;
+      headerBadgeEl.textContent = `${done} / ${total} Completed`;
+    }
+
+    document.getElementById("resetTopicsBtn").addEventListener("click", () => {
+      completedTopics.clear();
+      updateProgress();
+      renderTopics();
+    });
+
+    // --- 2. Study Timer ---
+    const DEFAULT_SECONDS = 25 * 60;
+    let remainingSeconds = DEFAULT_SECONDS;
+    let timerInterval = null;
+
+    const timerDisplayEl = document.getElementById("timerDisplay");
+    const timerStatusEl = document.getElementById("timerStatus");
+
+    function formatTime(totalSec) {
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function updateTimerDisplay() {
+      timerDisplayEl.textContent = formatTime(remainingSeconds);
+    }
+
+    document.getElementById("startTimerBtn").addEventListener("click", () => {
+      if (timerInterval !== null) return;
+      if (remainingSeconds <= 0) remainingSeconds = DEFAULT_SECONDS;
+
+      timerStatusEl.textContent = "Focusing...";
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        updateTimerDisplay();
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timerStatusEl.textContent = "Time's up!";
+        }
+      }, 1000);
+    });
+
+    document.getElementById("pauseTimerBtn").addEventListener("click", () => {
+      if (timerInterval !== null) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerStatusEl.textContent = "Paused";
+      }
+    });
+
+    document.getElementById("resetTimerBtn").addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      remainingSeconds = DEFAULT_SECONDS;
+      timerStatusEl.textContent = "Ready";
+      updateTimerDisplay();
+    });
+
+    // --- 3. Flashcards ---
+    const flashcards = [
+      {
+        q: "What is the purpose of semantic HTML tags like <main> and <article>?",
+        a: "They give clear meaning to page structure, improving accessibility for screen readers and SEO."
+      },
+      {
+        q: "Which CSS property turns an element into a flex container?",
+        a: "display: flex; enables Flexbox layout for its direct children."
+      },
+      {
+        q: "What does document.querySelector() return?",
+        a: "The first element in the document that matches the specified CSS selector, or null if none matches."
+      },
+      {
+        q: "How do you prevent a form from reloading the page on submit?",
+        a: "Call event.preventDefault() inside the submit event listener."
+      },
+      {
+        q: "What does @media (max-width: 768px) do in CSS?",
+        a: "It applies the enclosed styles only when the browser viewport width is 768px or narrower."
+      },
+      {
+        q: "Why should every <img> tag include an alt attribute?",
+        a: "It provides alternative text for screen readers and displays if the image fails to load."
+      }
+    ];
+
+    let currentCard = 0;
+    let answerVisible = false;
+
+    const cardCounterEl = document.getElementById("cardCounter");
+    const questionEl = document.getElementById("flashcardQuestion");
+    const answerEl = document.getElementById("flashcardAnswer");
+    const revealBtnEl = document.getElementById("revealBtn");
+
+    function renderFlashcard() {
+      const card = flashcards[currentCard];
+      cardCounterEl.textContent = `Card ${currentCard + 1} of ${flashcards.length}`;
+      questionEl.textContent = card.q;
+      answerEl.textContent = card.a;
+      answerEl.classList.toggle("visible", answerVisible);
+      revealBtnEl.textContent = answerVisible ? "Hide Answer" : "Reveal Answer";
+    }
+
+    revealBtnEl.addEventListener("click", () => {
+      answerVisible = !answerVisible;
+      renderFlashcard();
+    });
+
+    document.getElementById("nextCardBtn").addEventListener("click", () => {
+      currentCard = (currentCard + 1) % flashcards.length;
+      answerVisible = false;
+      renderFlashcard();
+    });
+
+    document.getElementById("prevCardBtn").addEventListener("click", () => {
+      currentCard = (currentCard - 1 + flashcards.length) % flashcards.length;
+      answerVisible = false;
+      renderFlashcard();
+    });
+
+    // --- 4. Quick Quiz ---
+    const quizQuestions = [
+      {
+        question: "1. Which HTML tag is used to link an external or internal JavaScript?",
+        options: ["<javascript>", "<script>", "<js>", "<code>"],
+        correctIndex: 1
+      },
+      {
+        question: "2. Which CSS property controls the space inside an element's border?",
+        options: ["margin", "gap", "padding", "border-spacing"],
+        correctIndex: 2
+      },
+      {
+        question: "3. Which JavaScript method attaches an event handler to an element?",
+        options: ["addEventListener()", "attachEvent()", "onClick()", "listenEvent()"],
+        correctIndex: 0
+      },
+      {
+        question: "4. In CSS Grid, what does grid-template-columns: repeat(2, 1fr) create?",
+        options: ["2 rows of equal height", "2 columns of equal width", "1 column spanning 2fr", "A fixed 200px grid"],
+        correctIndex: 1
+      }
+    ];
+
+    const quizListEl = document.getElementById("quizList");
+    const quizResultEl = document.getElementById("quizResult");
+
+    function renderQuiz() {
+      quizListEl.innerHTML = "";
+      quizResultEl.textContent = "";
+      quizQuestions.forEach((item, qIdx) => {
+        const box = document.createElement("div");
+        box.className = "quiz-question";
+        box.id = `quiz-q-${qIdx}`;
+
+        const title = document.createElement("p");
+        title.textContent = item.question;
+        box.appendChild(title);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "quiz-options";
+
+        item.options.forEach((opt, optIdx) => {
+          const label = document.createElement("label");
+          label.className = "quiz-option";
+
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = `question-${qIdx}`;
+          radio.value = optIdx;
+
+          const span = document.createElement("span");
+          span.textContent = opt;
+
+          label.appendChild(radio);
+          label.appendChild(span);
+          optionsDiv.appendChild(label);
+        });
+
+        box.appendChild(optionsDiv);
+        quizListEl.appendChild(box);
+      });
+    }
+
+    document.getElementById("submitQuizBtn").addEventListener("click", () => {
+      let score = 0;
+      quizQuestions.forEach((item, qIdx) => {
+        const box = document.getElementById(`quiz-q-${qIdx}`);
+        const selected = document.querySelector(`input[name="question-${qIdx}"]:checked`);
+        box.classList.remove("correct", "incorrect");
+
+        if (selected && Number(selected.value) === item.correctIndex) {
+          score++;
+          box.classList.add("correct");
+        } else {
+          box.classList.add("incorrect");
+        }
+      });
+
+      const pct = Math.round((score / quizQuestions.length) * 100);
+      quizResultEl.textContent = `Score: ${score} / ${quizQuestions.length} (${pct}%)`;
+    });
+
+    document.getElementById("resetQuizBtn").addEventListener("click", () => {
+      renderQuiz();
+    });
+
+    // Initialize Page
+    renderTopics();
+    updateProgress();
+    updateTimerDisplay();
+    renderFlashcard();
+    renderQuiz();
+  </script>
+</body>
+</html>

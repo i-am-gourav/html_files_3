@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Money Explorer</title>
+  <style>
+    :root {
+      --bg: #f3f6f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0d9488;
+      --primary-hover: #0f766e;
+      --primary-soft: #ccfbf1;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .month-pill {
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      font-weight: 600;
+      font-size: 0.875rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    /* Summary Stat Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+
+    .stat-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 650;
+      margin-bottom: 14px;
+    }
+
+    /* Savings Goal Slider */
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+
+    .slider-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .goal-status {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .goal-status.on-track {
+      background: var(--success-soft);
+      color: #166534;
+    }
+
+    .goal-status.over-budget {
+      background: var(--danger-soft);
+      color: #991b1b;
+    }
+
+    /* Category Summary */
+    .category-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cat-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .cat-bar-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .cat-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+    }
+
+    /* Duplicate Warning */
+    .warning-card {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .warning-card h2 {
+      color: #78350f;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dup-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+
+    .dup-item {
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid var(--warn-border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    /* Controls & Transactions */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: end;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1 1 150px;
+    }
+
+    .control-group label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    select {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #e2e8f0;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th {
+      text-align: left;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 11px 8px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    tr.is-duplicate {
+      background: #fffbeb;
+    }
+
+    .amount-cell {
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .dup-tag {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #fde68a;
+      color: #78350f;
+    }
+
+    .tx-count {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Money Explorer</h1>
+        <p>Review monthly expenses, category totals, savings targets, and duplicate charges.</p>
+      </div>
+      <span class="month-pill">Sample Month: November</span>
+    </header>
+
+    <!-- Monthly Spending Summary -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Monthly Budget</div>
+        <div class="stat-value" id="budgetValue">$1,800.00</div>
+        <div class="stat-sub">Fixed monthly allowance</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Spent</div>
+        <div class="stat-value" id="totalSpentValue">$0.00</div>
+        <div class="stat-sub" id="totalTxSub">0 transactions</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Remaining Balance</div>
+        <div class="stat-value" id="remainingValue">$0.00</div>
+        <div class="stat-sub">Budget minus total spent</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Spendable After Goal</div>
+        <div class="stat-value" id="spendableValue">$0.00</div>
+        <div class="stat-sub">Budget minus savings goal</div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <!-- Left Column -->
+      <div class="stack">
+        <!-- Savings Goal Slider -->
+        <section class="card">
+          <h2>Savings Goal</h2>
+          <div class="slider-header">
+            <span>Target Monthly Savings</span>
+            <span class="slider-value" id="savingsGoalValue">$300</span>
+          </div>
+          <input type="range" id="savingsSlider" min="0" max="800" step="25" value="300" />
+          <div class="goal-status on-track" id="goalStatus"></div>
+        </section>
+
+        <!-- Spending Summary by Category -->
+        <section class="card">
+          <h2>Spending by Category</h2>
+          <div class="category-list" id="categorySummary"></div>
+        </section>
+
+        <!-- Duplicate Transaction Warning -->
+        <section class="card warning-card" id="duplicateSection">
+          <h2>Duplicate Transaction Warning</h2>
+          <ul class="dup-list" id="duplicateList"></ul>
+        </section>
+      </div>
+
+      <!-- Right Column: Filter, Sort, Transactions -->
+      <section class="card">
+        <h2>Transactions</h2>
+
+        <div class="controls">
+          <div class="control-group">
+            <label for="categoryFilter">Category</label>
+            <select id="categoryFilter">
+              <option value="All">All Categories</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="sortSelect">Sort By</label>
+            <select id="sortSelect">
+              <option value="date-desc">Date: Newest First</option>
+              <option value="date-asc">Date: Oldest First</option>
+              <option value="amount-desc">Amount: High to Low</option>
+              <option value="amount-asc">Amount: Low to High</option>
+            </select>
+          </div>
+
+          <button type="button" id="resetBtn">Reset Controls</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th style="text-align: right;">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="transactionBody"></tbody>
+          </table>
+        </div>
+        <div class="tx-count" id="txCount"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const MONTHLY_BUDGET = 1800;
+    const DEFAULT_SAVINGS_GOAL = 300;
+
+    const transactions = [
+      { id: 1, date: "2026-11-01", description: "Shared Apartment Rent", category: "Housing", amount: 720.00 },
+      { id: 2, date: "2026-11-03", description: "Campus Grocery Market", category: "Food", amount: 84.50 },
+      { id: 3, date: "2026-11-05", description: "Metro Student Pass", category: "Transport", amount: 45.00 },
+      { id: 4, date: "2026-11-07", description: "Campus Coffee Shop", category: "Food", amount: 14.50 },
+      { id: 5, date: "2026-11-07", description: "Campus Coffee Shop", category: "Food", amount: 14.50 },
+      { id: 6, date: "2026-11-10", description: "Intro to Algorithms Textbook", category: "Supplies", amount: 68.00 },
+      { id: 7, date: "2026-11-12", description: "StreamFlix Monthly Plan", category: "Entertainment", amount: 15.99 },
+      { id: 8, date: "2026-11-12", description: "StreamFlix Monthly Plan", category: "Entertainment", amount: 15.99 },
+      { id: 9, date: "2026-11-15", description: "Electric & Internet Bill", category: "Housing", amount: 95.00 },
+      { id: 10, date: "2026-11-18", description: "Trader Joe's Groceries", category: "Food", amount: 62.30 },
+      { id: 11, date: "2026-11-21", description: "Movie Night Tickets", category: "Entertainment", amount: 24.00 },
+      { id: 12, date: "2026-11-24", description: "Rideshare from Library", category: "Transport", amount: 18.75 }
+    ];
+
+    const categoryFilterEl = document.getElementById("categoryFilter");
+    const sortSelectEl = document.getElementById("sortSelect");
+    const savingsSliderEl = document.getElementById("savingsSlider");
+    const savingsGoalValueEl = document.getElementById("savingsGoalValue");
+    const goalStatusEl = document.getElementById("goalStatus");
+    const transactionBodyEl = document.getElementById("transactionBody");
+    const txCountEl = document.getElementById("txCount");
+    const categorySummaryEl = document.getElementById("categorySummary");
+    const duplicateListEl = document.getElementById("duplicateList");
+    const duplicateSectionEl = document.getElementById("duplicateSection");
+
+    function formatCurrency(num) {
+      return "$" + num.toFixed(2);
+    }
+
+    // Identify duplicates by matching date + description + amount
+    function getDuplicateKeys() {
+      const counts = {};
+      transactions.forEach((tx) => {
+        const key = `${tx.date}|${tx.description}|${tx.amount.toFixed(2)}`;
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      const dupKeys = new Set();
+      Object.keys(counts).forEach((key) => {
+        if (counts[key] > 1) dupKeys.add(key);
+      });
+      return dupKeys;
+    }
+
+    const duplicateKeys = getDuplicateKeys();
+
+    function populateCategoryOptions() {
+      const categories = Array.from(new Set(transactions.map((t) => t.category))).sort();
+      categories.forEach((cat) => {
+        const option = document.createElement("option");
+        option.value = cat;
+        option.textContent = cat;
+        categoryFilterEl.appendChild(option);
+      });
+    }
+
+    function updateSummaryAndGoal() {
+      const totalSpent = transactions.reduce((sum, tx) => sum + tx.amount, 0);
+      const remaining = MONTHLY_BUDGET - totalSpent;
+      const savingsGoal = Number(savingsSliderEl.value);
+      const spendableAfterGoal = MONTHLY_BUDGET - savingsGoal;
+
+      document.getElementById("totalSpentValue").textContent = formatCurrency(totalSpent);
+      document.getElementById("totalTxSub").textContent = `${transactions.length} transactions`;
+      document.getElementById("remainingValue").textContent = formatCurrency(remaining);
+      document.getElementById("spendableValue").textContent = formatCurrency(spendableAfterGoal);
+      savingsGoalValueEl.textContent = `$${savingsGoal}`;
+
+      const diff = spendableAfterGoal - totalSpent;
+      if (diff >= 0) {
+        goalStatusEl.className = "goal-status on-track";
+        goalStatusEl.textContent = `On track! You have ${formatCurrency(diff)} left within your spendable budget.`;
+      } else {
+        goalStatusEl.className = "goal-status over-budget";
+        goalStatusEl.textContent = `Over target by ${formatCurrency(Math.abs(diff))}. Consider lowering expenses or adjusting your goal.`;
+      }
+    }
+
+    function renderCategorySummary() {
+      const totalSpent = transactions.reduce((sum, tx) => sum + tx.amount, 0);
+      const totals = {};
+      transactions.forEach((tx) => {
+        totals[tx.category] = (totals[tx.category] || 0) + tx.amount;
+      });
+
+      const sortedCats = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+      categorySummaryEl.innerHTML = "";
+
+      sortedCats.forEach(([cat, amt]) => {
+        const pct = totalSpent > 0 ? Math.round((amt / totalSpent) * 100) : 0;
+        const row = document.createElement("div");
+        row.innerHTML = `
+          <div class="cat-row-top">
+            <span>${cat}</span>
+            <span>${formatCurrency(amt)} (${pct}%)</span>
+          </div>
+          <div class="cat-bar-track">
+            <div class="cat-bar-fill" style="width: ${pct}%"></div>
+          </div>
+        `;
+        categorySummaryEl.appendChild(row);
+      });
+    }
+
+    function renderDuplicates() {
+      duplicateListEl.innerHTML = "";
+      if (duplicateKeys.size === 0) {
+        duplicateSectionEl.style.display = "none";
+        return;
+      }
+
+      duplicateKeys.forEach((key) => {
+        const [date, desc, amt] = key.split("|");
+        const li = document.createElement("li");
+        li.className = "dup-item";
+        li.textContent = `Possible duplicate on ${date}: "${desc}" for $${amt} appears multiple times.`;
+        duplicateListEl.appendChild(li);
+      });
+    }
+
+    function renderTransactions() {
+      const selectedCat = categoryFilterEl.value;
+      const sortMode = sortSelectEl.value;
+
+      let filtered = transactions.filter((tx) =>
+        selectedCat === "All" ? true : tx.category === selectedCat
+      );
+
+      filtered.sort((a, b) => {
+        if (sortMode === "date-desc") return b.date.localeCompare(a.date);
+        if (sortMode === "date-asc") return a.date.localeCompare(b.date);
+        if (sortMode === "amount-desc") return b.amount - a.amount;
+        if (sortMode === "amount-asc") return a.amount - b.amount;
+        return 0;
+      });
+
+      transactionBodyEl.innerHTML = "";
+      filtered.forEach((tx) => {
+        const key = `${tx.date}|${tx.description}|${tx.amount.toFixed(2)}`;
+        const isDup = duplicateKeys.has(key);
+
+        const tr = document.createElement("tr");
+        if (isDup) tr.className = "is-duplicate";
+
+        tr.innerHTML = `
+          <td>${tx.date}</td>
+          <td>
+            ${tx.description}
+            ${isDup ? '<span class="dup-tag">Duplicate?</span>' : ""}
+          </td>
+          <td><span class="cat-badge">${tx.category}</span></td>
+          <td class="amount-cell">${formatCurrency(tx.amount)}</td>
+        `;
+        transactionBodyEl.appendChild(tr);
+      });
+
+      const shownTotal = filtered.reduce((sum, tx) => sum + tx.amount, 0);
+      txCountEl.textContent = `Showing ${filtered.length} of ${transactions.length} transactions (Total: ${formatCurrency(shownTotal)})`;
+    }
+
+    categoryFilterEl.addEventListener("change", renderTransactions);
+    sortSelectEl.addEventListener("change", renderTransactions);
+    savingsSliderEl.addEventListener("input", updateSummaryAndGoal);
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      categoryFilterEl.value = "All";
+      sortSelectEl.value = "date-desc";
+      savingsSliderEl.value = DEFAULT_SAVINGS_GOAL;
+      updateSummaryAndGoal();
+      renderTransactions();
+    });
+
+    // Initialize Page
+    populateCategoryOptions();
+    updateSummaryAndGoal();
+    renderCategorySummary();
+    renderDuplicates();
+    renderTransactions();
+  </script>
+</body>
+</html>
